@@ -61,6 +61,13 @@ const nextConfig = {
                 source: '/api/:path*',
                 destination: `${backendApiUrl}/:path*`,
             },
+            {
+                // The travel photo/video library lives in Cloudflare R2 and the
+                // production API Worker serves it (local dev included, since a
+                // local API has no R2); the site keeps its /travel/... URLs.
+                source: '/travel/:path*',
+                destination: `${PRODUCTION_API_URL}/media/travel/:path*`,
+            },
         ];
     },
     async headers() {

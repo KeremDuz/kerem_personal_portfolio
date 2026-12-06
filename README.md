@@ -72,7 +72,7 @@ npm run deploy:vinext
 ```
 
 `npm run dev` / `next build` still work for local development. Static files must
-stay under 25 MiB each (a Workers limit), so re-encode large travel videos first.
+stay under 25 MiB each (a Workers limit); large media belongs in R2.
 
 Seed the admin user and initial content:
 
@@ -127,7 +127,7 @@ Never commit `.env`, database files, or service credentials.
 
 ## Media
 
-The checked-in travel library is supported as a fallback, but it is too large
-to remain the long-term delivery path. New full-resolution media should go to
-R2; only thumbnails and small immutable assets should
-remain under `frontend/public`.
+Travel originals (about 570 MB) live in Cloudflare R2 and are served through
+the API Worker; the site keeps its `/travel/...` URLs through a rewrite. Only
+the small previews in `frontend/public/travel-thumbs` are in the repository.
+See [ARCHITECTURE.md](./ARCHITECTURE.md#media-migration) for adding new media.

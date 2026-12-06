@@ -15,8 +15,11 @@ export interface MediaBucket {
     delete(key: string): Promise<void>;
 }
 
-/** Keys the API may create, delete and serve. */
+/** Keys the API may create and delete (admin uploads). */
 export const MEDIA_PREFIX = "uploads/";
+/** Keys served publicly: admin uploads, plus the travel library moved out of
+ *  frontend/public (the site reaches it as /travel/... via a rewrite). */
+export const SERVED_PREFIXES = [MEDIA_PREFIX, "travel/"];
 export const MEDIA_ROUTE = "/api/media/";
 
 let bucket: MediaBucket | null = null;

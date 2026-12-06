@@ -56,8 +56,12 @@ those screens next receive product work, preserving the API contracts and tests.
 
 ## Media migration
 
-`frontend/public/travel` still contains hundreds of megabytes of originals.
-Keep thumbnails and brand assets in the app; move full-resolution images and
-videos to Cloudflare R2. Run `npm run media:audit` to see the
-current footprint, and `npm run media:audit -- --strict` when enforcing the
-25 MiB per-file / 500 MiB total transitional budget in CI.
+Full-resolution travel photos and videos live in the Cloudflare R2 bucket
+`keremduz-media` under `travel/`. The API Worker serves them at
+`/api/media/travel/...`, and the site's `/travel/:path*` rewrite keeps every
+existing `/travel/...` URL (database rows, `travelData.ts`) working unchanged.
+Only the 640px previews in `frontend/public/travel-thumbs` stay in the app.
+Upload new originals to R2 with
+`npx wrangler r2 object put keremduz-media/travel/<city>/<file> --file <file> --remote`
+(run in `backend/`). `npm run media:audit -- --strict` keeps `frontend/public`
+under the 25 MiB per-file / 500 MiB total budget.

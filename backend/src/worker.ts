@@ -1,5 +1,5 @@
 import { httpServerHandler } from "cloudflare:node";
-import { MEDIA_PREFIX, MEDIA_ROUTE, setMediaBucket } from "./storage/media";
+import { MEDIA_ROUTE, SERVED_PREFIXES, setMediaBucket } from "./storage/media";
 
 /**
  * Cloudflare Workers entry point. The Express app runs unchanged through the
@@ -29,7 +29,7 @@ function start(): Promise<void> {
 
 /** GET/HEAD /api/media/<key>: the file from R2, with range requests for video. */
 async function serveMedia(request: Request, env: Env, ctx: ExecutionContext, key: string): Promise<Response> {
-    if (!key.startsWith(MEDIA_PREFIX) || key.includes("..")) {
+    if (!SERVED_PREFIXES.some((prefix) => key.startsWith(prefix)) || key.includes("..")) {
         return new Response("Not found", { status: 404 });
     }
 
