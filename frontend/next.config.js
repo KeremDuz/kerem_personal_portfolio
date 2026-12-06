@@ -3,10 +3,16 @@ const createNextIntlPlugin = require('next-intl/plugin');
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 // Target of the same-origin /api gateway. NEXT_PUBLIC_API_URL is still read as
 // a fallback so existing deployments that only set that variable keep working.
+// Render (onrender.com) was retired for the Cloudflare Worker at
+// api.keremduz.com; a deployment still configured for Render gets the new API.
+const PRODUCTION_API_URL = 'https://api.keremduz.com/api';
+const configuredApiUrl = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL;
 const backendApiUrl = (
-    process.env.BACKEND_API_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    'http://localhost:5000/api'
+    configuredApiUrl && !/\.onrender\.com/i.test(configuredApiUrl)
+        ? configuredApiUrl
+        : process.env.NODE_ENV === 'production'
+            ? PRODUCTION_API_URL
+            : 'http://localhost:5000/api'
 ).replace(/\/$/, '');
 
 const connectSources = [

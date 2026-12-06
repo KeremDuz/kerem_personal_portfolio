@@ -11,8 +11,13 @@ function withoutTrailingSlash(value: string): string {
 export const browserApiBase = "/api";
 
 /** Server Components can call the backend directly, without an HTTP proxy hop. */
-export const serverApiBase = withoutTrailingSlash(
-    process.env.BACKEND_API_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    "http://localhost:5000/api"
-);
+export const serverApiBase = withoutTrailingSlash(resolveBackendApiUrl());
+
+/** Same rule as next.config.js: a leftover Render URL means the new API. */
+function resolveBackendApiUrl(): string {
+    const configured = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL;
+    if (configured && !/\.onrender\.com/i.test(configured)) return configured;
+    return process.env.NODE_ENV === "production"
+        ? "https://api.keremduz.com/api"
+        : "http://localhost:5000/api";
+}
