@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { AnimatePresence } from "framer-motion";
 import { ArrowUpRight, ExternalLink, Shield, Code, Terminal, Wifi, Lock, Database, Globe, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { projectAPI, analyticsAPI, type Project as ApiProject } from "@/lib/api";
+import { analyticsAPI } from "@/lib/api";
 import SectionHeading from "./SectionHeading";
 
 const VISIBLE_TAG_COUNT = 6;
@@ -111,7 +111,6 @@ const cardVariants = {
 };
 
 type ProjectsProps = {
-    initialProjects?: ApiProject[];
     /** Render only the list (no section, no heading), for use inside a tab. */
     bare?: boolean;
 };
@@ -119,33 +118,14 @@ type ProjectsProps = {
 /** How many projects show when the API has none (the built-in list). */
 export const STATIC_PROJECT_COUNT = staticProjects.length;
 
-function normalizeProject(project: ApiProject) {
-    return {
-        _id: project._id,
-        title: project.title,
-        description: project.description,
-        tags: project.tags || [],
-        icon: project.icon || "code",
-        link: project.link || "#",
-    };
-}
 
-export default function Projects({ initialProjects = [], bare = false }: ProjectsProps) {
+export default function Projects({ bare = false }: ProjectsProps) {
     const t = useTranslations("Projects");
-    const [projects, setProjects] = useState<any[]>(
-        initialProjects.length > 0 ? initialProjects.map(normalizeProject) : staticProjects
-    );
+    // The built-in list and its translations are the source (both
+    // languages); the database copy is out of date.
+    const projects = staticProjects;
     const [selectedProject, setSelectedProject] = useState<any | null>(null);
 
-    useEffect(() => {
-        projectAPI.getAll()
-            .then((data) => {
-                if (data && data.length > 0) {
-                    setProjects(data.map(normalizeProject));
-                }
-            })
-            .catch(() => { });
-    }, []);
 
     useEffect(() => {
         if (!selectedProject) return;
@@ -170,8 +150,8 @@ export default function Projects({ initialProjects = [], bare = false }: Project
     const localizedProjects = projects.map((project, index) => ({
         ...project,
         IconComponent: iconMap[project.icon] || Code,
-        title: project._id ? project.title : t(`items.${index}.title`),
-        description: project._id ? project.description : t(`items.${index}.desc`),
+        title: t(`items.${index}.title`),
+        description: t(`items.${index}.desc`),
     }));
 
     const hasProjectLink = (project: any) => Boolean(project.link && project.link !== "#");
@@ -203,7 +183,7 @@ export default function Projects({ initialProjects = [], bare = false }: Project
                         const visibleTags = project.tags.slice(0, VISIBLE_TAG_COUNT);
 
                         return (
-                            <motion.li key={project._id || project.title} variants={cardVariants}>
+                            <motion.li key={project.title} variants={cardVariants}>
                                 <div
                                     role="button"
                                     tabIndex={0}

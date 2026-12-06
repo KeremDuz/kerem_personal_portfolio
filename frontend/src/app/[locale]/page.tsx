@@ -7,7 +7,6 @@ import type {
     AboutData,
     BlogPost,
     Certificate,
-    TimelineItem,
     Travel,
 } from "@/lib/api";
 import { fetchPublicList, fetchPublicObject } from "@/lib/serverApi";
@@ -21,13 +20,11 @@ export const revalidate = 300;
 export default async function Home() {
     const [
         initialAbout,
-        initialTimelines,
         initialCertificates,
         initialBlogs,
         initialTravels,
     ] = await Promise.all([
         fetchPublicObject<AboutData>("/about"),
-        fetchPublicList<TimelineItem>("/timeline"),
         fetchPublicList<Certificate>("/certificates"),
         fetchPublicList<BlogPost>("/blogs"),
         fetchPublicList<Travel>("/travel"),
@@ -41,7 +38,6 @@ export default async function Home() {
             <About initialAbout={initialAbout} />
 
             <HomeDeferredSections
-                initialTimelines={initialTimelines}
                 initialCertificates={initialCertificates}
                 initialBlogs={initialBlogs}
                 initialTravels={initialTravels}

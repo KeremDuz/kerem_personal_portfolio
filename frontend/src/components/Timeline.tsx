@@ -3,8 +3,6 @@
 import { motion } from "framer-motion";
 import { GraduationCap, Briefcase, Award, ArrowLeftRight } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, useEffect } from "react";
-import { timelineAPI, type TimelineItem as ApiTimelineItem } from "@/lib/api";
 import SectionHeading from "./SectionHeading";
 import { accent } from "@/lib/theme";
 
@@ -61,24 +59,14 @@ const timelineData: TimelineItem[] = [
     },
 ];
 
-type TimelineProps = {
-    initialTimelines?: ApiTimelineItem[];
-};
-
-export default function Timeline({ initialTimelines = [] }: TimelineProps) {
+/**
+ * Experience and education come from the list above plus the Timeline
+ * translations, so both languages stay in step. The database copy fell behind
+ * while the old API was down, and it can only hold one language.
+ */
+export default function Timeline() {
     const t = useTranslations("Timeline");
-    const [timelines, setTimelines] = useState<any[]>(
-        initialTimelines.length > 0 ? initialTimelines : timelineData
-    );
-
-    useEffect(() => {
-        timelineAPI
-            .getAll()
-            .then((data) => {
-                if (data && data.length > 0) setTimelines(data);
-            })
-            .catch(() => { });
-    }, []);
+    const timelines: TimelineItem[] = timelineData;
 
     const typeConfig: Record<string, any> = {
         education: { icon: GraduationCap, color: accent.green, label: t("education") },
@@ -88,9 +76,9 @@ export default function Timeline({ initialTimelines = [] }: TimelineProps) {
 
     const items = timelines.map((item, index) => ({
         ...item,
-        title: item._id ? item.title : t(`items.${index}.title`),
-        subtitle: item._id ? item.subtitle : t(`items.${index}.subtitle`),
-        description: item._id ? item.description : t(`items.${index}.desc`),
+        title: t(`items.${index}.title`),
+        subtitle: t(`items.${index}.subtitle`),
+        description: t(`items.${index}.desc`),
     }));
 
     return (
@@ -123,7 +111,7 @@ export default function Timeline({ initialTimelines = [] }: TimelineProps) {
 
                         return (
                             <motion.article
-                                key={item._id || `${item.title}-${index}`}
+                                key={`${item.title}-${index}`}
                                 initial={{ opacity: 0, y: 18 }}
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true, margin: "-60px" }}

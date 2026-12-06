@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import clientWebsites from "@/data/clientWebsites";
-import type { Project } from "@/lib/api";
 import ClientWebsiteGrid from "./ClientWebsites";
 import Projects, { STATIC_PROJECT_COUNT } from "./Projects";
 
@@ -13,14 +12,14 @@ const TABS: Tab[] = ["websites", "projects"];
 
 /** The work itself, right under the hero: client websites and my own projects
  *  share one spot behind two tabs instead of two long stacked sections. */
-export default function WorkShowcase({ initialProjects = [] }: { initialProjects?: Project[] }) {
+export default function WorkShowcase() {
     const t = useTranslations("ProjectsPage");
     const [active, setActive] = useState<Tab>("websites");
     const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ websites: null, projects: null });
 
     const counts: Record<Tab, number> = {
         websites: clientWebsites.length,
-        projects: initialProjects.length || STATIC_PROJECT_COUNT,
+        projects: STATIC_PROJECT_COUNT,
     };
 
     // Deep links: /projects#projects or #websites open that tab.
@@ -105,7 +104,7 @@ export default function WorkShowcase({ initialProjects = [] }: { initialProjects
                     aria-labelledby="tab-projects"
                     hidden={active !== "projects"}
                 >
-                    <Projects initialProjects={initialProjects} bare />
+                    <Projects bare />
                 </div>
             </div>
         </section>

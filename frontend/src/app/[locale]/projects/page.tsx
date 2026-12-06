@@ -5,8 +5,6 @@ import ClientEffects from "@/components/ClientEffects";
 import WorkShowcase from "@/components/WorkShowcase";
 import Footer from "@/components/Footer";
 import { CallBand, FloatingCallButton, ServicesSection, WorkHero } from "@/components/WorkSections";
-import type { Project } from "@/lib/api";
-import { fetchPublicList } from "@/lib/serverApi";
 
 export const revalidate = 300;
 
@@ -40,7 +38,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ProjectsPage({ params }: PageProps) {
     const { locale } = await params;
     setRequestLocale(locale);
-    const initialProjects = await fetchPublicList<Project>("/projects");
 
     return (
         <main className="min-h-screen bg-dark-bg">
@@ -48,7 +45,7 @@ export default async function ProjectsPage({ params }: PageProps) {
             <Header />
 
             <WorkHero />
-            <WorkShowcase initialProjects={initialProjects} />
+            <WorkShowcase />
             <ServicesSection />
             <CallBand />
             <FloatingCallButton />
