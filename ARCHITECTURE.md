@@ -8,7 +8,7 @@ the migration.
 
 ```text
 Browser --> Next.js --/api gateway--> Express --> Neon Postgres
-   |                                      |------> Cloudinary
+   |                                      |------> Cloudflare R2
    `------ server-rendered HTML           `------> GitHub adapter
 ```
 
@@ -58,6 +58,6 @@ those screens next receive product work, preserving the API contracts and tests.
 
 `frontend/public/travel` still contains hundreds of megabytes of originals.
 Keep thumbnails and brand assets in the app; move full-resolution images and
-videos to Cloudinary or object storage. Run `npm run media:audit` to see the
+videos to Cloudflare R2. Run `npm run media:audit` to see the
 current footprint, and `npm run media:audit -- --strict` when enforcing the
 25 MiB per-file / 500 MiB total transitional budget in CI.

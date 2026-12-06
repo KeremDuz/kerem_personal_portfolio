@@ -5,7 +5,7 @@
 An interactive bilingual portfolio for projects, experience, certifications,
 GitHub activity, technical writing, and travel memories. The public site is
 server-rendered with Next.js; an authenticated Express API manages content,
-analytics, and Cloudinary uploads.
+analytics, and media uploads (Cloudflare R2).
 
 ## Stack
 
@@ -13,7 +13,7 @@ analytics, and Cloudinary uploads.
 - Tailwind CSS, Framer Motion, and Three.js/react-globe.gl
 - Express, Neon Postgres, and Zod
 - HTTP-only JWT admin sessions, Helmet, CORS, and rate limiting
-- Cloudinary media uploads
+- Admin media uploads stored in Cloudflare R2
 
 See [ARCHITECTURE.md](./ARCHITECTURE.md) for boundaries and migration decisions.
 
@@ -21,7 +21,6 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for boundaries and migration decisions.
 
 - Node.js 22 or newer
 - npm 10 or newer
-- A Cloudinary account only when testing uploads
 
 ## Setup
 
@@ -46,14 +45,15 @@ for the Cloudflare tooling.
 
 **API — `backend/` → Worker `keremduz-api` at `api.keremduz.com`.** The Express
 app runs on Workers through the Node.js HTTP layer and talks to Neon Postgres
-over HTTP. Config: [backend/wrangler.jsonc](backend/wrangler.jsonc).
+over HTTP. Admin uploads go to the R2 bucket `keremduz-media` and are served at
+`/api/media/<key>`. Config: [backend/wrangler.jsonc](backend/wrangler.jsonc).
 
 ```bash
 cd backend
 npx wrangler secret put DATABASE_URL         # Neon, pooled connection string
 npx wrangler secret put JWT_SECRET
-npx wrangler secret put ANALYTICS_HASH_SALT  # optional: CLOUDINARY_CLOUD_NAME,
-npm run deploy                               # CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
+npx wrangler secret put ANALYTICS_HASH_SALT
+npm run deploy
 ```
 
 `npm run db:setup` creates the tables. `npm run db:import` copies the old
@@ -121,7 +121,7 @@ The tests use Node's built-in runner and do not need a database.
 - Visitor IP addresses are HMAC-hashed before persistence.
 - Do Not Track and Global Privacy Control disable custom analytics events.
 - Admin/auth responses are never cached; public reads use bounded CDN caching.
-- Upload deletion is restricted to the portfolio's Cloudinary folder.
+- Upload deletion is restricted to the `uploads/` prefix of the R2 bucket.
 
 Never commit `.env`, database files, or service credentials.
 
@@ -129,5 +129,5 @@ Never commit `.env`, database files, or service credentials.
 
 The checked-in travel library is supported as a fallback, but it is too large
 to remain the long-term delivery path. New full-resolution media should go to
-Cloudinary/object storage; only thumbnails and small immutable assets should
+R2; only thumbnails and small immutable assets should
 remain under `frontend/public`.
