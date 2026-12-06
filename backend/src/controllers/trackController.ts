@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import UAParser = require("ua-parser-js");
+import { UAParser } from "ua-parser-js";
 import { createHmac } from "crypto";
 import Visitor from "../models/Visitor";
 
@@ -20,19 +20,11 @@ export const trackVisitorEvent = async (req: Request, res: Response): Promise<vo
 
         const fiveMinsAgo = new Date(Date.now() - 5 * 60 * 1000);
 
-        const recentLog = await Visitor.findOne({
-            ip,
-            action,
-            details,
-            visitedAt: { $gte: fiveMinsAgo }
-        });
-
-        if (recentLog) {
+        if (await Visitor.hasRecent(ip, action, details, fiveMinsAgo)) {
             res.status(200).json({ status: "skipped", message: "Recently logged" });
             return;
         }
 
-        // @ts-ignore - Handle ua-parser-js version inconsistencies gracefully
         const ua = new UAParser(req.headers["user-agent"] || "");
         const browser = ua.getBrowser();
         const os = ua.getOS();
@@ -43,6 +35,9 @@ export const trackVisitorEvent = async (req: Request, res: Response): Promise<vo
         else if (action === "click_city") pageStr = `🌍 ${details} şehrine tıkladı`;
         else if (action === "view_photo") pageStr = `📸 ${details} adlı fotoğrafı görüntüledi`;
         else if (action === "view_project") pageStr = `💻 ${details} adlı projeyi inceledi`;
+        else if (action === "open_website") pageStr = `🌐 ${details} sitesini açtı`;
+        else if (action === "contact_call") pageStr = "📞 Telefonla aramaya bastı";
+        else if (action === "contact_whatsapp") pageStr = "💬 WhatsApp'tan yazmaya bastı";
 
         await Visitor.create({
             ip,
@@ -52,9 +47,8 @@ export const trackVisitorEvent = async (req: Request, res: Response): Promise<vo
             page: pageStr,
             action,
             details,
-            referrer: req.headers.referer || req.headers.referrer || undefined,
+            referrer: req.get("referer") || undefined,
             userAgent: req.headers["user-agent"] || "",
-            visitedAt: new Date(),
         });
 
         res.status(200).json({ status: "success" });

@@ -1,6 +1,6 @@
-import mongoose, { Schema, Document } from "mongoose";
+import { createRepository } from "../db/repository";
 
-export interface IAbout extends Document {
+export interface IAbout {
     terminal_title: string;
     p1_1: string;
     p1_2: string;
@@ -19,26 +19,15 @@ export interface IAbout extends Document {
     updatedAt: Date;
 }
 
-const AboutSchema = new Schema<IAbout>(
-    {
-        terminal_title: { type: String, required: true },
-        p1_1: { type: String, required: true },
-        p1_2: { type: String, required: true },
-        p1_3: { type: String, required: true },
-        p2: { type: String, required: true },
-        p3: { type: String, required: true },
-        focusLabel: { type: String, required: true },
-        focusValue: { type: String, required: true },
-        expertiseLabel: { type: String, required: true },
-        expertiseValue: { type: String, required: true },
-        locationLabel: { type: String, required: true },
-        locationValue: { type: String, required: true },
-        fuelLabel: { type: String, required: true },
-        fuelValue: { type: String, required: true },
+const About = createRepository<IAbout>({
+    table: "about",
+    columns: {
+        terminal_title: "value", p1_1: "value", p1_2: "value", p1_3: "value", p2: "value", p3: "value",
+        focusLabel: "value", focusValue: "value", expertiseLabel: "value", expertiseValue: "value",
+        locationLabel: "value", locationValue: "value", fuelLabel: "value", fuelValue: "value",
     },
-    {
-        timestamps: true,
-    }
-);
+    timestamps: true,
+    orderBy: `"createdAt" ASC`,
+});
 
-export default mongoose.model<IAbout>("About", AboutSchema);
+export default About;

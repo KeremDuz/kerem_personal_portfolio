@@ -6,8 +6,7 @@
     "scripts": {
         "dev:frontend": "cd frontend && npm run dev",
         "dev:backend": "cd backend && npm run dev",
-        "dev:db": "cd backend && npm run dev:db",
-        "dev": "concurrently --kill-others --kill-others-on-fail -n DB,BE,FE -c magenta,cyan,green \"npm run dev:db\" \"npm run dev:backend\" \"npm run dev:frontend\"",
+        "dev": "concurrently --kill-others --kill-others-on-fail -n BE,FE -c cyan,green \"npm run dev:backend\" \"npm run dev:frontend\"",
         "seed": "cd backend && npm run seed && npm run seed:all",
         "build:frontend": "cd frontend && npm run build",
         "build:backend": "cd backend && npm run build",

@@ -4,7 +4,7 @@ import Travel from "../models/Travel";
 // GET /api/travel — Public: Get all active travel pins
 export const getAllTravels = async (_req: Request, res: Response): Promise<void> => {
     try {
-        const travels = await Travel.find({ isActive: true }).sort({ order: 1 });
+        const travels = await Travel.list({ activeOnly: true });
         res.json(travels);
     } catch (error) {
         console.error("Travel getAll error:", error);
@@ -15,7 +15,7 @@ export const getAllTravels = async (_req: Request, res: Response): Promise<void>
 // GET /api/travel/:id — Public: Get single travel
 export const getTravelById = async (req: Request, res: Response): Promise<void> => {
     try {
-        const travel = await Travel.findById(req.params.id);
+        const travel = await Travel.findById(String(req.params.id));
         if (!travel) {
             res.status(404).json({ error: "Seyahat noktası bulunamadı." });
             return;
@@ -30,8 +30,7 @@ export const getTravelById = async (req: Request, res: Response): Promise<void> 
 // POST /api/admin/travel — Admin: Create travel pin
 export const createTravel = async (req: Request, res: Response): Promise<void> => {
     try {
-        const travel = new Travel(req.body);
-        await travel.save();
+        const travel = await Travel.create(req.body);
         res.status(201).json(travel);
     } catch (error) {
         console.error("Travel create error:", error);
@@ -42,11 +41,7 @@ export const createTravel = async (req: Request, res: Response): Promise<void> =
 // PUT /api/admin/travel/:id — Admin: Update travel pin
 export const updateTravel = async (req: Request, res: Response): Promise<void> => {
     try {
-        const travel = await Travel.findByIdAndUpdate(
-            req.params.id,
-            req.body,
-            { new: true, runValidators: true }
-        );
+        const travel = await Travel.update(String(req.params.id), req.body);
         if (!travel) {
             res.status(404).json({ error: "Seyahat noktası bulunamadı." });
             return;
@@ -61,7 +56,7 @@ export const updateTravel = async (req: Request, res: Response): Promise<void> =
 // DELETE /api/admin/travel/:id — Admin: Delete travel pin
 export const deleteTravel = async (req: Request, res: Response): Promise<void> => {
     try {
-        const travel = await Travel.findByIdAndDelete(req.params.id);
+        const travel = await Travel.remove(String(req.params.id));
         if (!travel) {
             res.status(404).json({ error: "Seyahat noktası bulunamadı." });
             return;
@@ -76,7 +71,7 @@ export const deleteTravel = async (req: Request, res: Response): Promise<void> =
 // GET /api/admin/travel — Admin: Get ALL travels (including inactive)
 export const getAllTravelsAdmin = async (_req: Request, res: Response): Promise<void> => {
     try {
-        const travels = await Travel.find().sort({ order: 1 });
+        const travels = await Travel.list();
         res.json(travels);
     } catch (error) {
         console.error("Travel getAllAdmin error:", error);

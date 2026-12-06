@@ -1,7 +1,6 @@
 import app from "./app";
-import connectDB from "./config/database";
+import connectDatabase from "./config/database";
 import validateEnvironment from "./config/env";
-import mongoose from "mongoose";
 import type { Server } from "http";
 
 const env = validateEnvironment();
@@ -9,7 +8,8 @@ let httpServer: Server | undefined;
 
 // Start server
 const startServer = async () => {
-    await connectDB();
+    const database = await connectDatabase();
+    console.log(database === "neon" ? "✅ Neon Postgres ready" : "✅ Local Postgres (PGlite) ready");
 
     httpServer = app.listen(env.PORT, () => {
         console.log(`
@@ -31,7 +31,6 @@ const shutdown = async (signal: string) => {
         if (!httpServer) return resolve();
         httpServer.close(() => resolve());
     });
-    await mongoose.disconnect();
     process.exit(0);
 };
 

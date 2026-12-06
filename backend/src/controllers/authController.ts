@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import jwt from "jsonwebtoken";
-import User from "../models/User";
+import User, { comparePassword, publicUser } from "../models/User";
 import { AuthRequest } from "../middleware/auth";
 import {
     adminSessionCookieName,
@@ -24,15 +24,13 @@ export const login = async (req: Request, res: Response): Promise<void> => {
             return;
         }
 
-        const isMatch = await user.comparePassword(password);
+        const isMatch = await comparePassword(password, user.password);
         if (!isMatch) {
             res.status(401).json({ error: "Geçersiz kullanıcı adı veya şifre." });
             return;
         }
 
-        // Update last login
-        user.lastLogin = new Date();
-        await user.save();
+        await User.update(user._id, { lastLogin: new Date() });
 
         const jwtSecret = process.env.JWT_SECRET;
         if (!jwtSecret) {
@@ -70,14 +68,14 @@ export const logout = (_req: Request, res: Response): void => {
 export const getMe = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         const userId = req.userId;
-        const user = await User.findById(userId).select("-password");
+        const user = userId ? await User.findById(userId) : null;
 
         if (!user) {
             res.status(404).json({ error: "Kullanıcı bulunamadı." });
             return;
         }
 
-        res.json(user);
+        res.json(publicUser(user));
     } catch (error) {
         res.status(500).json({ error: "Sunucu hatası." });
     }

@@ -1,38 +1,27 @@
-import mongoose, { Schema, Document } from "mongoose";
+import { createRepository } from "../db/repository";
 
-export interface ICertificate extends Document {
+export interface ICertificate {
     title: string;
     issuer: string;
     date: string;
     color: string;
     icon: "shield" | "code" | "globe" | "award";
-    image?: string;
-    link?: string;
+    image?: string | null;
+    link?: string | null;
     order: number;
     isActive: boolean;
     createdAt: Date;
     updatedAt: Date;
 }
 
-const CertificateSchema = new Schema<ICertificate>(
-    {
-        title: { type: String, required: true },
-        issuer: { type: String, required: true },
-        date: { type: String, required: true },
-        color: { type: String, required: true, default: "#22c55e" },
-        icon: {
-            type: String,
-            enum: ["shield", "code", "globe", "award"],
-            default: "award",
-        },
-        image: { type: String },
-        link: { type: String },
-        order: { type: Number, default: 0 },
-        isActive: { type: Boolean, default: true },
+const Certificate = createRepository<ICertificate>({
+    table: "certificates",
+    columns: {
+        title: "value", issuer: "value", date: "value", color: "value", icon: "value",
+        image: "value", link: "value", order: "value", isActive: "value",
     },
-    {
-        timestamps: true,
-    }
-);
+    timestamps: true,
+    orderBy: `"order" ASC, "createdAt" ASC`,
+});
 
-export default mongoose.model<ICertificate>("Certificate", CertificateSchema);
+export default Certificate;

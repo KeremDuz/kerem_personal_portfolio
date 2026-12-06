@@ -13,16 +13,12 @@ export const getAbout = async (req: Request, res: Response): Promise<void> => {
 
 export const upsertAbout = async (req: Request, res: Response): Promise<void> => {
     try {
-        // Find existing or create
+        // There is a single About row: update it, or create it the first time.
         const about = await About.findOne();
         if (about) {
-            Object.assign(about, req.body);
-            const savedAbout = await about.save();
-            res.json(savedAbout);
+            res.json(await About.update(about._id, req.body));
         } else {
-            const newAbout = new About(req.body);
-            const savedAbout = await newAbout.save();
-            res.status(201).json(savedAbout);
+            res.status(201).json(await About.create(req.body));
         }
     } catch (error) {
         console.error("About upsert error:", error);

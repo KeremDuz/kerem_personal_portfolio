@@ -6,6 +6,7 @@ const router = Router();
 
 // All upload routes are admin-only
 router.post("/", auth, upload.single("file"), uploadFile);
-router.delete("/:publicId(*)", auth, deleteFile);
+// Public ids contain slashes ("antigravity/folder/name"), so match the rest of the path.
+router.delete("/*publicId", auth, deleteFile);
 
 export default router;

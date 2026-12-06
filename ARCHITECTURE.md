@@ -7,7 +7,7 @@ browser-facing origin, while Express remains the data and upload service during
 the migration.
 
 ```text
-Browser --> Next.js --/api gateway--> Express --> MongoDB
+Browser --> Next.js --/api gateway--> Express --> Neon Postgres
    |                                      |------> Cloudinary
    `------ server-rendered HTML           `------> GitHub adapter
 ```

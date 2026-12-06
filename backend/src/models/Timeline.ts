@@ -1,6 +1,6 @@
-import mongoose, { Schema, Document } from "mongoose";
+import { createRepository } from "../db/repository";
 
-export interface ITimeline extends Document {
+export interface ITimeline {
     year: string;
     title: string;
     subtitle: string;
@@ -13,24 +13,14 @@ export interface ITimeline extends Document {
     updatedAt: Date;
 }
 
-const TimelineSchema = new Schema<ITimeline>(
-    {
-        year: { type: String, required: true },
-        title: { type: String, required: true },
-        subtitle: { type: String, required: true },
-        description: { type: String, required: true },
-        type: {
-            type: String,
-            enum: ["education", "work", "certification"],
-            default: "education",
-        },
-        tags: [{ type: String }],
-        order: { type: Number, default: 0 },
-        isActive: { type: Boolean, default: true },
+const Timeline = createRepository<ITimeline>({
+    table: "timelines",
+    columns: {
+        year: "value", title: "value", subtitle: "value", description: "value", type: "value",
+        tags: "value", order: "value", isActive: "value",
     },
-    {
-        timestamps: true,
-    }
-);
+    timestamps: true,
+    orderBy: `"order" ASC, "createdAt" DESC`,
+});
 
-export default mongoose.model<ITimeline>("Timeline", TimelineSchema);
+export default Timeline;

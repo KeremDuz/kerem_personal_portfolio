@@ -1,54 +1,35 @@
-import mongoose, { Schema, Document } from "mongoose";
 import bcrypt from "bcryptjs";
+import { createRepository } from "../db/repository";
 
-export interface IUser extends Document {
+export interface IUser {
     username: string;
+    /** bcrypt hash, never the plain password. */
     password: string;
     role: "admin";
-    lastLogin?: Date;
-    comparePassword(candidatePassword: string): Promise<boolean>;
+    lastLogin?: Date | null;
+    createdAt: Date;
+    updatedAt: Date;
 }
 
-const UserSchema = new Schema<IUser>(
-    {
-        username: {
-            type: String,
-            required: true,
-            unique: true,
-            trim: true,
-            minlength: 3,
-        },
-        password: {
-            type: String,
-            required: true,
-            minlength: 6,
-        },
-        role: {
-            type: String,
-            enum: ["admin"],
-            default: "admin",
-        },
-        lastLogin: { type: Date },
-    },
-    {
-        timestamps: true,
-    }
-);
-
-// Hash password before saving
-UserSchema.pre("save", async function (next) {
-    if (!this.isModified("password")) return next();
-
-    const salt = await bcrypt.genSalt(12);
-    this.password = await bcrypt.hash(this.password, salt);
-    next();
+const users = createRepository<IUser>({
+    table: "users",
+    columns: { username: "value", password: "value", role: "value", lastLogin: "value" },
+    timestamps: true,
+    orderBy: `"createdAt" ASC`,
 });
 
-// Compare password method
-UserSchema.methods.comparePassword = async function (
-    candidatePassword: string
-): Promise<boolean> {
-    return bcrypt.compare(candidatePassword, this.password);
-};
+export async function hashPassword(plain: string): Promise<string> {
+    return bcrypt.hash(plain, await bcrypt.genSalt(12));
+}
 
-export default mongoose.model<IUser>("User", UserSchema);
+export function comparePassword(candidate: string, hash: string): Promise<boolean> {
+    return bcrypt.compare(candidate, hash);
+}
+
+/** A user as the API shows it: everything but the password hash. */
+export function publicUser<T extends { password?: string }>(user: T): Omit<T, "password"> {
+    const { password: _password, ...rest } = user;
+    return rest;
+}
+
+export default users;

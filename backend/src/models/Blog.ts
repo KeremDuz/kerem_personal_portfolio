@@ -1,6 +1,6 @@
-import mongoose, { Schema, Document } from "mongoose";
+import { createRepository } from "../db/repository";
 
-export interface IBlog extends Document {
+export interface IBlog {
     title: string;
     excerpt: string;
     content: string;
@@ -14,25 +14,14 @@ export interface IBlog extends Document {
     updatedAt: Date;
 }
 
-const BlogSchema = new Schema<IBlog>(
-    {
-        title: { type: String, required: true },
-        excerpt: { type: String, required: true },
-        content: { type: String, default: "" },
-        date: { type: String, required: true },
-        category: {
-            type: String,
-            enum: ["ctf", "security", "travel", "dev"],
-            required: true,
-        },
-        readTime: { type: String, required: true },
-        tags: [{ type: String }],
-        link: { type: String, default: "#" },
-        isActive: { type: Boolean, default: true },
+const Blog = createRepository<IBlog>({
+    table: "blogs",
+    columns: {
+        title: "value", excerpt: "value", content: "value", date: "value", category: "value",
+        readTime: "value", tags: "value", link: "value", isActive: "value",
     },
-    {
-        timestamps: true,
-    }
-);
+    timestamps: true,
+    orderBy: `"createdAt" DESC`,
+});
 
-export default mongoose.model<IBlog>("Blog", BlogSchema);
+export default Blog;

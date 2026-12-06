@@ -3,7 +3,7 @@ import Timeline from "../models/Timeline";
 
 export const getAllTimelines = async (req: Request, res: Response): Promise<void> => {
     try {
-        const timelines = await Timeline.find({ isActive: true }).sort({ order: 1, createdAt: -1 });
+        const timelines = await Timeline.list({ activeOnly: true });
         res.json(timelines);
     } catch (error) {
         res.status(500).json({ error: "Sunucu hatası" });
@@ -12,7 +12,7 @@ export const getAllTimelines = async (req: Request, res: Response): Promise<void
 
 export const getAllAdmin = async (req: Request, res: Response): Promise<void> => {
     try {
-        const timelines = await Timeline.find().sort({ order: 1, createdAt: -1 });
+        const timelines = await Timeline.list();
         res.json(timelines);
     } catch (error) {
         res.status(500).json({ error: "Sunucu hatası" });
@@ -21,8 +21,7 @@ export const getAllAdmin = async (req: Request, res: Response): Promise<void> =>
 
 export const createTimeline = async (req: Request, res: Response): Promise<void> => {
     try {
-        const timeline = new Timeline(req.body);
-        const savedTimeline = await timeline.save();
+        const savedTimeline = await Timeline.create(req.body);
         res.status(201).json(savedTimeline);
     } catch (error) {
         res.status(400).json({ error: "Geçersiz veri" });
@@ -32,10 +31,7 @@ export const createTimeline = async (req: Request, res: Response): Promise<void>
 export const updateTimeline = async (req: Request, res: Response): Promise<void> => {
     try {
         const { id } = req.params;
-        const timeline = await Timeline.findByIdAndUpdate(id, req.body, {
-            new: true,
-            runValidators: true,
-        });
+        const timeline = await Timeline.update(String(id), req.body);
         if (!timeline) {
             res.status(404).json({ error: "Timeline bulunamadı" });
             return;
@@ -49,7 +45,7 @@ export const updateTimeline = async (req: Request, res: Response): Promise<void>
 export const deleteTimeline = async (req: Request, res: Response): Promise<void> => {
     try {
         const { id } = req.params;
-        const timeline = await Timeline.findByIdAndDelete(id);
+        const timeline = await Timeline.remove(String(id));
         if (!timeline) {
             res.status(404).json({ error: "Timeline bulunamadı" });
             return;

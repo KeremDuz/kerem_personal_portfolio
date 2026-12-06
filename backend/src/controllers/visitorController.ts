@@ -8,45 +8,10 @@ export const getVisitors = async (req: Request, res: Response): Promise<void> =>
         const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string, 10) || 50));
         const skip = (page - 1) * limit;
 
-        const [visitors, uniqueIps] = await Promise.all([
-            Visitor.aggregate([
-                { $sort: { visitedAt: -1 } },
-                {
-                    $group: {
-                        _id: "$ip",
-                        latestVisit: { $max: "$visitedAt" },
-                        browser: { $first: "$browser" },
-                        os: { $first: "$os" },
-                        device: { $first: "$device" },
-                        country: { $first: "$country" },
-                        actions: {
-                            $push: {
-                                page: "$page",
-                                visitedAt: "$visitedAt"
-                            }
-                        }
-                    }
-                },
-                { $sort: { latestVisit: -1 } },
-                { $skip: skip },
-                { $limit: limit },
-                {
-                    $project: {
-                        ip: "$_id",
-                        visitedAt: "$latestVisit",
-                        browser: 1,
-                        os: 1,
-                        device: 1,
-                        country: 1,
-                        actions: 1,
-                        _id: 0
-                    }
-                }
-            ]),
-            Visitor.distinct("ip")
+        const [visitors, total] = await Promise.all([
+            Visitor.groupedByIp(limit, skip),
+            Visitor.countUniqueIps(),
         ]);
-
-        const total = uniqueIps.length;
 
         res.json({
             visitors,
@@ -79,23 +44,14 @@ export const getVisitorStats = async (_req: Request, res: Response): Promise<voi
 
         const [totalVisitors, todayVisitors, weekVisitors, monthVisitors, uniqueIPs, recentVisitors, topPages, topCountries] =
             await Promise.all([
-                Visitor.countDocuments(),
-                Visitor.countDocuments({ visitedAt: { $gte: todayStart } }),
-                Visitor.countDocuments({ visitedAt: { $gte: weekStart } }),
-                Visitor.countDocuments({ visitedAt: { $gte: monthStart } }),
-                Visitor.distinct("ip").then((ips) => ips.length),
-                Visitor.find().sort({ visitedAt: -1 }).limit(10),
-                Visitor.aggregate([
-                    { $group: { _id: "$page", count: { $sum: 1 } } },
-                    { $sort: { count: -1 } },
-                    { $limit: 10 },
-                ]),
-                Visitor.aggregate([
-                    { $match: { country: { $exists: true, $ne: null } } },
-                    { $group: { _id: "$country", count: { $sum: 1 } } },
-                    { $sort: { count: -1 } },
-                    { $limit: 10 },
-                ]),
+                Visitor.count(),
+                Visitor.count(todayStart),
+                Visitor.count(weekStart),
+                Visitor.count(monthStart),
+                Visitor.countUniqueIps(),
+                Visitor.recent(10),
+                Visitor.topPages(10),
+                Visitor.topCountries(10),
             ]);
 
         res.json({
@@ -105,8 +61,8 @@ export const getVisitorStats = async (_req: Request, res: Response): Promise<voi
             thisMonth: monthVisitors,
             uniqueIPs,
             recentVisitors,
-            topPages: topPages.map((p) => ({ page: p._id, count: p.count })),
-            topCountries: topCountries.map((c) => ({ country: c._id, count: c.count })),
+            topPages,
+            topCountries,
         });
     } catch (error) {
         console.error("Visitor stats error:", error);
@@ -120,8 +76,8 @@ export const clearOldVisitors = async (req: Request, res: Response): Promise<voi
         const days = Math.min(3_650, Math.max(1, parseInt(req.query.days as string, 10) || 90));
         const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
-        const result = await Visitor.deleteMany({ visitedAt: { $lt: cutoff } });
-        res.json({ message: `${result.deletedCount} eski kayıt silindi.` });
+        const deleted = await Visitor.deleteOlderThan(cutoff);
+        res.json({ message: `${deleted} eski kayıt silindi.` });
     } catch (error) {
         console.error("Visitor clearOld error:", error);
         res.status(500).json({ error: "Temizleme sırasında hata oluştu." });

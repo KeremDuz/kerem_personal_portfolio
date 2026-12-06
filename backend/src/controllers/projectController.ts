@@ -4,7 +4,7 @@ import Project from "../models/Project";
 // GET /api/projects — Public
 export const getAllProjects = async (_req: Request, res: Response): Promise<void> => {
     try {
-        const projects = await Project.find({ isActive: true }).sort({ order: 1 });
+        const projects = await Project.list({ activeOnly: true });
         res.json(projects);
     } catch (error) {
         console.error("Project getAll error:", error);
@@ -15,8 +15,7 @@ export const getAllProjects = async (_req: Request, res: Response): Promise<void
 // POST /api/admin/projects — Admin
 export const createProject = async (req: Request, res: Response): Promise<void> => {
     try {
-        const project = new Project(req.body);
-        await project.save();
+        const project = await Project.create(req.body);
         res.status(201).json(project);
     } catch (error) {
         console.error("Project create error:", error);
@@ -27,11 +26,7 @@ export const createProject = async (req: Request, res: Response): Promise<void> 
 // PUT /api/admin/projects/:id — Admin
 export const updateProject = async (req: Request, res: Response): Promise<void> => {
     try {
-        const project = await Project.findByIdAndUpdate(
-            req.params.id,
-            req.body,
-            { new: true, runValidators: true }
-        );
+        const project = await Project.update(String(req.params.id), req.body);
         if (!project) {
             res.status(404).json({ error: "Proje bulunamadı." });
             return;
@@ -46,7 +41,7 @@ export const updateProject = async (req: Request, res: Response): Promise<void> 
 // DELETE /api/admin/projects/:id — Admin
 export const deleteProject = async (req: Request, res: Response): Promise<void> => {
     try {
-        const project = await Project.findByIdAndDelete(req.params.id);
+        const project = await Project.remove(String(req.params.id));
         if (!project) {
             res.status(404).json({ error: "Proje bulunamadı." });
             return;
@@ -61,7 +56,7 @@ export const deleteProject = async (req: Request, res: Response): Promise<void> 
 // GET /api/admin/projects — Admin: Get ALL
 export const getAllProjectsAdmin = async (_req: Request, res: Response): Promise<void> => {
     try {
-        const projects = await Project.find().sort({ order: 1 });
+        const projects = await Project.list();
         res.json(projects);
     } catch (error) {
         console.error("Project getAllAdmin error:", error);

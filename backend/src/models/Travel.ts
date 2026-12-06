@@ -1,4 +1,4 @@
-import mongoose, { Schema, Document } from "mongoose";
+import { createRepository } from "../db/repository";
 
 export interface IMediaItem {
     type: "image" | "video";
@@ -6,7 +6,7 @@ export interface IMediaItem {
     caption?: string;
 }
 
-export interface ITravel extends Document {
+export interface ITravel {
     lat: number;
     lng: number;
     label: string;
@@ -21,35 +21,14 @@ export interface ITravel extends Document {
     updatedAt: Date;
 }
 
-const MediaItemSchema = new Schema<IMediaItem>(
-    {
-        type: {
-            type: String,
-            enum: ["image", "video"],
-            required: true,
-        },
-        src: { type: String, required: true },
-        caption: { type: String },
+const Travel = createRepository<ITravel>({
+    table: "travels",
+    columns: {
+        lat: "value", lng: "value", label: "value", country: "value", description: "value",
+        image: "value", color: "value", media: "json", order: "value", isActive: "value",
     },
-    { _id: false }
-);
+    timestamps: true,
+    orderBy: `"order" ASC, "createdAt" ASC`,
+});
 
-const TravelSchema = new Schema<ITravel>(
-    {
-        lat: { type: Number, required: true },
-        lng: { type: Number, required: true },
-        label: { type: String, required: true },
-        country: { type: String, required: true },
-        description: { type: String, required: true },
-        image: { type: String, required: true },
-        color: { type: String, required: true, default: "#ef4444" },
-        media: [MediaItemSchema],
-        order: { type: Number, default: 0 },
-        isActive: { type: Boolean, default: true },
-    },
-    {
-        timestamps: true,
-    }
-);
-
-export default mongoose.model<ITravel>("Travel", TravelSchema);
+export default Travel;

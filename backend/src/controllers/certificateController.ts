@@ -4,7 +4,7 @@ import Certificate from "../models/Certificate";
 // GET /api/certificates — Public
 export const getAllCertificates = async (_req: Request, res: Response): Promise<void> => {
     try {
-        const certificates = await Certificate.find({ isActive: true }).sort({ order: 1 });
+        const certificates = await Certificate.list({ activeOnly: true });
         res.json(certificates);
     } catch (error) {
         console.error("Certificate getAll error:", error);
@@ -15,8 +15,7 @@ export const getAllCertificates = async (_req: Request, res: Response): Promise<
 // POST /api/admin/certificates — Admin
 export const createCertificate = async (req: Request, res: Response): Promise<void> => {
     try {
-        const certificate = new Certificate(req.body);
-        await certificate.save();
+        const certificate = await Certificate.create(req.body);
         res.status(201).json(certificate);
     } catch (error) {
         console.error("Certificate create error:", error);
@@ -27,11 +26,7 @@ export const createCertificate = async (req: Request, res: Response): Promise<vo
 // PUT /api/admin/certificates/:id — Admin
 export const updateCertificate = async (req: Request, res: Response): Promise<void> => {
     try {
-        const certificate = await Certificate.findByIdAndUpdate(
-            req.params.id,
-            req.body,
-            { new: true, runValidators: true }
-        );
+        const certificate = await Certificate.update(String(req.params.id), req.body);
         if (!certificate) {
             res.status(404).json({ error: "Sertifika bulunamadı." });
             return;
@@ -46,7 +41,7 @@ export const updateCertificate = async (req: Request, res: Response): Promise<vo
 // DELETE /api/admin/certificates/:id — Admin
 export const deleteCertificate = async (req: Request, res: Response): Promise<void> => {
     try {
-        const certificate = await Certificate.findByIdAndDelete(req.params.id);
+        const certificate = await Certificate.remove(String(req.params.id));
         if (!certificate) {
             res.status(404).json({ error: "Sertifika bulunamadı." });
             return;
@@ -61,7 +56,7 @@ export const deleteCertificate = async (req: Request, res: Response): Promise<vo
 // GET /api/admin/certificates — Admin: Get ALL
 export const getAllCertificatesAdmin = async (_req: Request, res: Response): Promise<void> => {
     try {
-        const certificates = await Certificate.find().sort({ order: 1 });
+        const certificates = await Certificate.list();
         res.json(certificates);
     } catch (error) {
         console.error("Certificate getAllAdmin error:", error);

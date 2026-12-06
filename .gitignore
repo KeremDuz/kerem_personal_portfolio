@@ -71,8 +71,14 @@ _YEDEKLER/
 Sertifikalar/
 
 # Local database data
+backend/.pg-data/
 backend/.mongo-data/
 
 # Package-manager caches and scratch folders
 .pnpm-store/
 tmp/
+
+# Cloudflare local dev secrets and state
+.dev.vars*
+.wrangler/
+.neon

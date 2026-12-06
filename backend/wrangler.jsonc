@@ -1,0 +1,21 @@
+{
+    "$schema": "node_modules/wrangler/config-schema.json",
+    "name": "keremduz-api",
+    "main": "src/worker.ts",
+    "compatibility_date": "2026-11-01",
+    "workers_dev": true,
+    // The site itself stays on Vercel (DNS-only records in this zone).
+    "routes": [{ "pattern": "api.keremduz.com", "custom_domain": true }],
+    "vars": {
+        "NODE_ENV": "production",
+        "FRONTEND_URL": "https://www.keremduz.com,https://keremduz.com",
+        "GITHUB_USERNAME": "KeremDuz"
+    },
+    // Set with `npx wrangler secret put <NAME>`; deploy fails if any is missing.
+    // Optional, for admin uploads: CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY,
+    // CLOUDINARY_API_SECRET.
+    "secrets": {
+        "required": ["DATABASE_URL", "JWT_SECRET", "ANALYTICS_HASH_SALT"]
+    },
+    "observability": { "enabled": true }
+}

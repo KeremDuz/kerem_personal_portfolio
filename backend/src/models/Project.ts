@@ -1,10 +1,10 @@
-import mongoose, { Schema, Document } from "mongoose";
+import { createRepository } from "../db/repository";
 
-export interface IProject extends Document {
+export interface IProject {
     title: string;
     description: string;
     tags: string[];
-    icon: string;
+    icon: "shield" | "code" | "terminal" | "wifi" | "lock" | "database" | "globe";
     link: string;
     order: number;
     isActive: boolean;
@@ -12,23 +12,14 @@ export interface IProject extends Document {
     updatedAt: Date;
 }
 
-const ProjectSchema = new Schema<IProject>(
-    {
-        title: { type: String, required: true },
-        description: { type: String, required: true },
-        tags: [{ type: String }],
-        icon: {
-            type: String,
-            enum: ["shield", "code", "terminal", "wifi", "lock", "database", "globe"],
-            default: "code",
-        },
-        link: { type: String, default: "#" },
-        order: { type: Number, default: 0 },
-        isActive: { type: Boolean, default: true },
+const Project = createRepository<IProject>({
+    table: "projects",
+    columns: {
+        title: "value", description: "value", tags: "value", icon: "value",
+        link: "value", order: "value", isActive: "value",
     },
-    {
-        timestamps: true,
-    }
-);
+    timestamps: true,
+    orderBy: `"order" ASC, "createdAt" ASC`,
+});
 
-export default mongoose.model<IProject>("Project", ProjectSchema);
+export default Project;

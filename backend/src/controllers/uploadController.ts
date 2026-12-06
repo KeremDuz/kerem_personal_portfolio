@@ -79,7 +79,9 @@ export const uploadFile = async (req: Request, res: Response): Promise<void> => 
 // DELETE /api/admin/upload/:publicId — Admin: Delete file from Cloudinary
 export const deleteFile = async (req: Request, res: Response): Promise<void> => {
     try {
-        const publicId = decodeURIComponent(req.params.publicId as string);
+        // Express 5 returns a wildcard param as its path segments.
+        const raw = req.params.publicId as string | string[];
+        const publicId = decodeURIComponent(Array.isArray(raw) ? raw.join("/") : raw);
         if (!publicId.startsWith("antigravity/")) {
             res.status(400).json({ error: "Geçersiz medya kimliği." });
             return;

@@ -1,13 +1,11 @@
-import dotenv from "dotenv";
-import path from "path";
-import mongoose from "mongoose";
+import "../config/loadEnv";
+import connectDatabase from "../config/database";
+import { query } from "../db/client";
 import Travel from "../models/Travel";
 import Project from "../models/Project";
 import Certificate from "../models/Certificate";
 import Blog from "../models/Blog";
 import Timeline from "../models/Timeline";
-
-dotenv.config({ path: path.resolve(__dirname, "../../../.env") });
 
 // ─── Travel Data (from travelData.ts) ───────────────
 const travelData = [
@@ -397,43 +395,41 @@ const timelineData = [
 ];
 
 // ─── Seed All Data ──────────────────────────────────
+type Insertable = { create(data: never): Promise<unknown> };
+
+async function insertAll(repository: Insertable, rows: object[]): Promise<number> {
+    for (const row of rows) {
+        await repository.create(row as never);
+    }
+    return rows.length;
+}
+
 async function seedAll() {
     try {
-        const mongoURI = process.env.MONGODB_URI;
-        if (!mongoURI) {
-            console.error("❌ MONGODB_URI tanımlanmamış.");
+        // This replaces every content table. Against Neon (the live site) it
+        // only runs when asked for explicitly.
+        if (process.env.DATABASE_URL && !process.argv.includes("--force")) {
+            console.error("❌ DATABASE_URL tanımlı: bu komut canlı Neon verisini siler. Emin isen --force ile çalıştır.");
             process.exit(1);
         }
 
-        await mongoose.connect(mongoURI);
-        console.log("✅ MongoDB'ye bağlanıldı.");
+        await connectDatabase();
+        console.log("✅ Veritabanına bağlanıldı.");
 
-        // Clear existing data
-        await Promise.all([
-            Travel.deleteMany({}),
-            Project.deleteMany({}),
-            Certificate.deleteMany({}),
-            Blog.deleteMany({}),
-            Timeline.deleteMany({}),
-        ]);
+        await query("TRUNCATE travels, projects, certificates, blogs, timelines");
         console.log("🗑️  Eski veriler temizlendi.");
 
-        // Seed all
-        const [travels, projects, certs, blogs, timelines] = await Promise.all([
-            Travel.insertMany(travelData),
-            Project.insertMany(projectsData),
-            Certificate.insertMany(certificatesData),
-            Blog.insertMany(blogsData),
-            Timeline.insertMany(timelineData),
-        ]);
+        const travels = await insertAll(Travel, travelData);
+        const projects = await insertAll(Project, projectsData);
+        const certs = await insertAll(Certificate, certificatesData);
+        const blogs = await insertAll(Blog, blogsData);
+        const timelines = await insertAll(Timeline, timelineData);
 
-        console.log(`✅ ${travels.length} seyahat noktası eklendi.`);
-        console.log(`✅ ${projects.length} proje eklendi.`);
-        console.log(`✅ ${certs.length} sertifika eklendi.`);
-        console.log(`✅ ${blogs.length} blog yazısı eklendi.`);
-        console.log(`✅ ${timelines.length} timeline kaydı eklendi.`);
-
-        await mongoose.disconnect();
+        console.log(`✅ ${travels} seyahat noktası eklendi.`);
+        console.log(`✅ ${projects} proje eklendi.`);
+        console.log(`✅ ${certs} sertifika eklendi.`);
+        console.log(`✅ ${blogs} blog yazısı eklendi.`);
+        console.log(`✅ ${timelines} timeline kaydı eklendi.`);
         console.log("✅ Tamamlandı!");
         process.exit(0);
     } catch (error) {
