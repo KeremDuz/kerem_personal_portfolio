@@ -58,6 +58,17 @@ const nextConfig = {
     experimental: {
         optimizePackageImports: ['lucide-react'],
     },
+    async redirects() {
+        // One canonical host: the bare domain sends visitors to www.
+        return [
+            {
+                source: '/:path*',
+                has: [{ type: 'host', value: 'keremduz.com' }],
+                destination: 'https://www.keremduz.com/:path*',
+                permanent: true,
+            },
+        ];
+    },
     async rewrites() {
         return [
             {

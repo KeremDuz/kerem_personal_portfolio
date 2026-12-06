@@ -10,6 +10,8 @@ export default defineConfig({
   worker: defineWorker({
     ...cache,
     name: "keremduz-web",
+    // keremduz.com redirects to www (see next.config.js redirects).
+    domains: ["keremduz.com", "www.keremduz.com"],
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-11-11",
     assets: {
