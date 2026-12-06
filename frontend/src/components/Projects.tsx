@@ -112,7 +112,12 @@ const cardVariants = {
 
 type ProjectsProps = {
     initialProjects?: ApiProject[];
+    /** Render only the list (no section, no heading), for use inside a tab. */
+    bare?: boolean;
 };
+
+/** How many projects show when the API has none (the built-in list). */
+export const STATIC_PROJECT_COUNT = staticProjects.length;
 
 function normalizeProject(project: ApiProject) {
     return {
@@ -125,7 +130,7 @@ function normalizeProject(project: ApiProject) {
     };
 }
 
-export default function Projects({ initialProjects = [] }: ProjectsProps) {
+export default function Projects({ initialProjects = [], bare = false }: ProjectsProps) {
     const t = useTranslations("Projects");
     const [projects, setProjects] = useState<any[]>(
         initialProjects.length > 0 ? initialProjects.map(normalizeProject) : staticProjects
@@ -182,23 +187,8 @@ export default function Projects({ initialProjects = [] }: ProjectsProps) {
         window.open(project.link, "_blank", "noopener,noreferrer");
     };
 
-    return (
-        <section id="projects" className="relative py-20 md:py-24">
-            {/* Section divider gradient */}
-            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyber-green/20 to-transparent" />
-
-            <div className="max-w-4xl mx-auto px-6">
-                <SectionHeading
-                    eyebrow={t("tag")}
-                    title={
-                        <>
-                            {t("title1")} <span className="text-gradient-cyber">{t("title2")}</span>{" "}
-                            {t("title3")}
-                        </>
-                    }
-                    description={t("desc")}
-                />
-
+    const list = (
+        <>
                 {/* An index, not a card wall. Six 290px-tall cards stacked to
                     well over 2000px on a phone; these rows say the same thing in
                     a fraction of the height, and the detail lives in the modal. */}
@@ -356,6 +346,27 @@ export default function Projects({ initialProjects = [] }: ProjectsProps) {
                     document.body
                 )}
 
+        </>
+    );
+
+    if (bare) return list;
+
+    return (
+        <section id="projects" className="relative py-20 md:py-24">
+            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyber-green/20 to-transparent" />
+
+            <div className="max-w-4xl mx-auto px-6">
+                <SectionHeading
+                    eyebrow={t("tag")}
+                    title={
+                        <>
+                            {t("title1")} <span className="text-gradient-cyber">{t("title2")}</span>{" "}
+                            {t("title3")}
+                        </>
+                    }
+                    description={t("desc")}
+                />
+                {list}
             </div>
         </section>
     );

@@ -2,17 +2,9 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import Header from "@/components/Header";
 import ClientEffects from "@/components/ClientEffects";
-import ClientWebsites from "@/components/ClientWebsites";
-import Projects from "@/components/Projects";
+import WorkShowcase from "@/components/WorkShowcase";
 import Footer from "@/components/Footer";
-import {
-    CallBand,
-    FloatingCallButton,
-    ProcessSection,
-    SectorsSection,
-    ServicesSection,
-    WorkHero,
-} from "@/components/WorkSections";
+import { CallBand, FloatingCallButton, ServicesSection, WorkHero } from "@/components/WorkSections";
 import type { Project } from "@/lib/api";
 import { fetchPublicList } from "@/lib/serverApi";
 
@@ -43,7 +35,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
 }
 
-/** Work page: what I build for businesses, examples, how to call me — then my own projects. */
+/** Work page: the work first (client sites and my projects, behind tabs), then
+ *  what I offer and how to call me. */
 export default async function ProjectsPage({ params }: PageProps) {
     const { locale } = await params;
     setRequestLocale(locale);
@@ -55,12 +48,9 @@ export default async function ProjectsPage({ params }: PageProps) {
             <Header />
 
             <WorkHero />
+            <WorkShowcase initialProjects={initialProjects} />
             <ServicesSection />
-            <SectorsSection />
-            <ClientWebsites />
-            <ProcessSection />
             <CallBand />
-            <Projects initialProjects={initialProjects} />
             <FloatingCallButton />
             <Footer />
         </main>

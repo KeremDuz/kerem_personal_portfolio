@@ -51,72 +51,72 @@ export const webServices: WebService[] = [
         icon: Globe,
         title: { tr: "Mesleğinize özel web sitesi", en: "A website made for your trade" },
         description: {
-            tr: "Avukat, diş hekimi, diyetisyen, berber… Her meslek için müşterinize güven veren, mobil uyumlu ve hızlı açılan siteler.",
-            en: "Lawyers, dentists, dietitians, barbers… Fast, mobile-friendly sites that make your clients trust you at first glance.",
+            tr: "Mesleğinize özel, telefonda da hızlı açılan, müşterinize güven veren bir site.",
+            en: "A site made for your trade that loads fast on phones and earns trust at first glance.",
         },
     },
     {
         icon: Search,
         title: { tr: "SEO ile Google'da üst sıralar", en: "SEO to rank higher on Google" },
         description: {
-            tr: "\"Antalya diş hekimi\" gibi aramalarda öne çıkmanız için teknik SEO, yerel SEO ve içerik düzenlemesi.",
-            en: "Technical SEO, local SEO and content work so you show up when people search for your service in your city.",
+            tr: "Şehrinizde hizmetinizi arayanlar sizi Google'da bulsun: teknik ve yerel SEO.",
+            en: "Technical and local SEO so people searching in your city find you on Google.",
         },
     },
     {
         icon: MapPin,
         title: { tr: "Google Haritalar & İşletme Profili", en: "Google Maps & Business Profile" },
         description: {
-            tr: "Google İşletme Profilinizi kurup düzenliyorum: haritada bulunun, yol tarifi alınsın, yorumlarınız görünsün.",
-            en: "I set up and polish your Google Business Profile so customers find you on the map, get directions and see your reviews.",
+            tr: "İşletme profiliniz haritada doğru görünür; yol tarifi ve yorumlar düzenli.",
+            en: "Your business profile shows up right on the map, with directions and reviews in order.",
         },
     },
     {
         icon: Bot,
         title: { tr: "Yapay zeka asistanı", en: "AI assistant" },
         description: {
-            tr: "Sitenize 7/24 soruları yanıtlayan, randevu ve teklif taleplerini toplayan yapay zeka sohbet asistanı.",
-            en: "An AI chat assistant on your site that answers questions 24/7 and collects booking and quote requests.",
+            tr: "Soruları 7/24 yanıtlar, randevu ve teklif taleplerini sizin için toplar.",
+            en: "Answers questions 24/7 and collects booking and quote requests for you.",
         },
     },
     {
         icon: CalendarCheck,
         title: { tr: "Online randevu & rezervasyon", en: "Online booking & reservations" },
         description: {
-            tr: "Müşterileriniz telefonu beklemeden randevu alsın. Berber, klinik, diyetisyen ve restoranlar için ideal.",
-            en: "Let customers book without calling. Ideal for barbers, clinics, dietitians and restaurants.",
+            tr: "Müşteriniz aramadan randevu alır. Berber, klinik ve diyetisyenler için.",
+            en: "Customers book without calling. Built for barbers, clinics and dietitians.",
         },
     },
     {
         icon: QrCode,
         title: { tr: "Restoranlara dijital & QR menü", en: "Digital & QR menus for restaurants" },
         description: {
-            tr: "Masadaki QR kodla açılan, fotoğraflı, çok dilli ve fiyatları anında güncellenebilen menüler.",
-            en: "Photo-rich, multilingual menus that open from a table QR code, with prices you can update instantly.",
+            tr: "Masadaki QR kodla açılan, fotoğraflı, çok dilli ve fiyatı anında güncellenen menü.",
+            en: "A photo menu that opens from a table QR code, in several languages, with prices you update instantly.",
         },
     },
     {
         icon: Heart,
         title: { tr: "Düğün & nişan davetiyeleri", en: "Wedding & engagement invitations" },
         description: {
-            tr: "Fotoğraflı, müzikli, konum ve katılım (LCV) formlu, linkle paylaşılan dijital davetiye siteleri.",
-            en: "Shareable invitation sites with photos, music, a map and an RSVP form.",
+            tr: "Fotoğraf, müzik, konum ve LCV formuyla; linkle paylaşılan davetiye sitesi.",
+            en: "An invitation site with photos, music, a map and an RSVP form, shared as a link.",
         },
     },
     {
         icon: ShoppingBag,
         title: { tr: "E-ticaret & online satış", en: "E-commerce & online sales" },
         description: {
-            tr: "Ürünlerinizi internetten satın: ürün kataloğu, sepet, online ödeme ve sipariş takibi.",
-            en: "Sell online with a product catalogue, cart, online payments and order tracking.",
+            tr: "Ürün kataloğu, sepet, online ödeme ve sipariş takibi.",
+            en: "Product catalogue, cart, online payment and order tracking.",
         },
     },
     {
         icon: ShieldCheck,
         title: { tr: "Güvenlik, bakım & destek", en: "Security, upkeep & support" },
         description: {
-            tr: "Siber güvenlik geçmişimle sitenizi koruyorum: SSL, yedekleme, güncellemeler ve yayından sonra da destek.",
-            en: "With my cyber security background I keep your site safe: SSL, backups, updates and support after launch.",
+            tr: "SSL, yedekleme ve güncellemeler; yayından sonra da destek. Siber güvenlik benim alanım.",
+            en: "SSL, backups and updates, with support after launch. Cyber security is my field.",
         },
     },
 ];
@@ -143,30 +143,30 @@ export const sectors: Sector[] = [
 
 export const processSteps: ProcessStep[] = [
     {
-        title: { tr: "Tanışalım", en: "We talk" },
+        title: { tr: "Görüşme", en: "Call" },
         description: {
-            tr: "Bir telefonla işinizi ve ihtiyaçlarınızı konuşuyoruz, size özel teklif hazırlıyorum.",
-            en: "One phone call to understand your business and needs, then a tailored quote.",
+            tr: "Telefonda işinizi ve ihtiyaçlarınızı konuşuruz, size özel teklif hazırlarım.",
+            en: "We talk on the phone about your business, then I send a tailored quote.",
         },
     },
     {
         title: { tr: "Tasarım", en: "Design" },
         description: {
-            tr: "Markanıza özel tasarımı birlikte şekillendiriyoruz; onayınız olmadan ilerlemiyorum.",
-            en: "We shape a design around your brand together; nothing moves on without your approval.",
+            tr: "Tasarımı markanıza göre birlikte şekillendiririz; onayınız olmadan ilerlemem.",
+            en: "We shape the design around your brand; nothing moves on without your approval.",
         },
     },
     {
         title: { tr: "Geliştirme", en: "Build" },
         description: {
-            tr: "Siteyi hızlı, mobil uyumlu ve güvenli şekilde kodluyor, içerikleri yerleştiriyorum.",
-            en: "I build the site fast, mobile-friendly and secure, and put your content in place.",
+            tr: "Siteyi kodlar, içeriklerinizi yerleştiririm.",
+            en: "I build the site and put your content in place.",
         },
     },
     {
-        title: { tr: "Yayın & SEO", en: "Launch & SEO" },
+        title: { tr: "Yayın", en: "Launch" },
         description: {
-            tr: "Alan adı, Google kaydı ve SEO ayarlarıyla yayına alıyorum; sonrasında da destek veriyorum.",
+            tr: "Alan adı, Google kaydı ve SEO ayarlarıyla yayına alırım; sonrasında da destek veririm.",
             en: "Domain, Google indexing and SEO set up at launch, with support afterwards.",
         },
     },
