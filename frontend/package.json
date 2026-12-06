@@ -1,49 +1,65 @@
 {
-    "name": "kerem-duz-portfolio",
-    "version": "0.1.0",
-    "private": true,
-    "scripts": {
-        "dev": "next dev",
-        "build": "next build",
-        "start": "next start",
-        "lint": "eslint src --max-warnings 0",
-        "typecheck": "tsc --noEmit"
-    },
-    "browserslist": {
-        "production": [
-            "chrome >= 111",
-            "edge >= 111",
-            "firefox >= 111",
-            "safari >= 16.4",
-            "ios_saf >= 16.4"
-        ],
-        "development": [
-            "last 1 chrome version",
-            "last 1 firefox version",
-            "last 1 safari version"
-        ]
-    },
-    "dependencies": {
-        "@next/third-parties": "^16.3.0",
-        "framer-motion": "^11.15.0",
-        "lucide-react": "^0.468.0",
-        "next": "^16.3.0",
-        "next-intl": "^4.8.3",
-        "react": "^19.2.8",
-        "react-dom": "^19.2.8",
-        "react-globe.gl": "^2.27.0",
-        "three": "^0.171.0"
-    },
-    "devDependencies": {
-        "@types/node": "^22.0.0",
-        "@types/react": "^19.2.18",
-        "@types/react-dom": "^19.2.4",
-        "@types/three": "^0.171.0",
-        "autoprefixer": "^10.4.0",
-        "eslint": "^9.0.0",
-        "eslint-config-next": "^16.3.0",
-        "postcss": "^8.4.0",
-        "tailwindcss": "^3.4.0",
-        "typescript": "^5.7.0"
-    }
+  "name": "kerem-duz-portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint src --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "node --env-file=.env.cloudflare node_modules/vite/bin/vite.js build",
+    "start:vinext": "vite preview",
+    "deploy:vinext": "node --env-file=.env.cloudflare node_modules/@vinext/cloudflare/dist/cli.js deploy"
+  },
+  "browserslist": {
+    "production": [
+      "chrome >= 111",
+      "edge >= 111",
+      "firefox >= 111",
+      "safari >= 16.4",
+      "ios_saf >= 16.4"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  },
+  "dependencies": {
+    "@next/third-parties": "^16.3.0",
+    "@vinext/cloudflare": "^1.3.4",
+    "framer-motion": "^11.15.0",
+    "lucide-react": "^0.468.0",
+    "next": "^16.3.0",
+    "next-intl": "^4.8.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-globe.gl": "^2.27.0",
+    "react-server-dom-webpack": "^19.3.1",
+    "three": "^0.171.0",
+    "vinext": "^1.4.5"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0-beta.v.14",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@types/three": "^0.171.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-rsc": "^0.5.39",
+    "autoprefixer": "^10.4.0",
+    "cf": "^1.0.0-beta.29",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^16.3.0",
+    "postcss": "^8.4.0",
+    "tailwindcss": "^3.4.0",
+    "typescript": "^5.7.0",
+    "vite": "^8.3.0"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  }
 }

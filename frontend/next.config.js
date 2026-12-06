@@ -1,5 +1,7 @@
-/** @type {import('next').NextConfig} */
-const createNextIntlPlugin = require('next-intl/plugin');
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import createNextIntlPlugin from 'next-intl/plugin';
+
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 // Target of the same-origin /api gateway. NEXT_PUBLIC_API_URL is still read as
 // a fallback so existing deployments that only set that variable keep working.
@@ -44,13 +46,14 @@ const contentSecurityPolicy = [
     "frame-src https://lookerstudio.google.com https://datastudio.google.com",
 ].join('; ');
 
+/** @type {import('next').NextConfig} */
 const nextConfig = {
     reactStrictMode: true,
     transpilePackages: ['react-globe.gl', 'three'],
     // There is a lockfile at the repo root as well as in frontend/, so Turbopack
     // guesses the wrong workspace root and warns. This pins it to this app.
     turbopack: {
-        root: __dirname,
+        root: dirname(fileURLToPath(import.meta.url)),
     },
     experimental: {
         optimizePackageImports: ['lucide-react'],
@@ -147,4 +150,4 @@ const nextConfig = {
     },
 };
 
-module.exports = withNextIntl(nextConfig);
+export default withNextIntl(nextConfig);

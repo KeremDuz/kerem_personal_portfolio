@@ -11,3 +11,12 @@
 export function thumbnailFor(src: string): string {
     return src.startsWith("/travel/") ? src.replace("/travel/", "/travel-thumbs/") : src;
 }
+
+/**
+ * Originals under /travel/ live in Cloudflare R2 behind a rewrite, not in
+ * /public, so the image optimizer (which reads build assets) cannot resize
+ * them. Grids use `thumbnailFor`; full-screen views load the original as is.
+ */
+export function isR2Media(src: string): boolean {
+    return src.startsWith("/travel/");
+}

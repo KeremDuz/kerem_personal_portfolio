@@ -14,6 +14,7 @@ interface GalleryPhoto {
 }
 
 import Image, { getImageProps } from "next/image";
+import { isR2Media, thumbnailFor } from "@/lib/media";
 import travelData from "@/data/travelData";
 import SectionHeading from "./SectionHeading";
 
@@ -159,6 +160,7 @@ export default function PhotoGallery() {
                 fill: true,
                 sizes: "100vw",
                 quality: 92,
+                unoptimized: isR2Media(src),
             });
             const img = new window.Image();
             img.src = props.src;
@@ -214,7 +216,7 @@ export default function PhotoGallery() {
                                 and the city plus year is what makes them
                                 findable. */}
                             <Image
-                                src={photo.src}
+                                src={thumbnailFor(photo.src)}
                                 alt={`${tCities(photo.location)} — ${photo.caption} · Kerem Düz`}
                                 fill
                                 quality={92}
@@ -263,6 +265,7 @@ export default function PhotoGallery() {
                                     alt={galleryPhotos[lightboxIndex].caption}
                                     fill
                                     preload
+                                    unoptimized={isR2Media(galleryPhotos[lightboxIndex].src)}
                                     quality={92}
                                     sizes="100vw"
                                     className="object-contain"

@@ -15,7 +15,7 @@ import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
 const eslintConfig = [
     ...nextCoreWebVitals,
     {
-        ignores: [".next/**", "node_modules/**", "next-env.d.ts"],
+        ignores: [".next/**", "node_modules/**", "next-env.d.ts", ".cloudflare/**", ".vinext/**", "dist/**"],
         rules: {
             // The portfolio contains long-form editorial JSX. Replacing every
             // apostrophe and quotation mark with an HTML entity makes that
