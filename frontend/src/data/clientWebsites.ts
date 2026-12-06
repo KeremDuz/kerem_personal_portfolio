@@ -14,6 +14,26 @@ export interface ClientWebsite {
 
 const clientWebsites: ClientWebsite[] = [
     {
+        name: "Çoklu Zeka Akademi",
+        url: "https://cokluzekaakademi.com.tr",
+        image: "/websites/cokluzekaakademi.jpg",
+        category: { tr: "Eğitim", en: "Education" },
+        description: {
+            tr: "Konyaaltı'nda ilkokul ve ortaokul öğrencilerine okula destek, LGS hazırlık ve birebir ders veren Çoklu Zeka Akademi için site. Programlar, eğitim kadrosu, veli yorumları ve tek dokunuşla arama/WhatsApp.",
+            en: "Site for Çoklu Zeka Akademi, a tutoring centre in Konyaaltı offering school support, LGS exam prep and one-to-one lessons. Programmes, teachers, parent reviews and one-tap call/WhatsApp.",
+        },
+    },
+    {
+        name: "Akdeniz Siber Güvenlik Topluluğu",
+        url: "https://akdenizsiber.com",
+        image: "/websites/akdenizsiber.jpg",
+        category: { tr: "Topluluk", en: "Community" },
+        description: {
+            tr: "Akdeniz Üniversitesi siber güvenlik topluluğu ASGT'nin sitesi. Etkinlikler, eğitimler, CTF yarışmaları, projeler, blog ve ekip; terminal temalı bir tasarımla.",
+            en: "Site for ASGT, Akdeniz University's cyber security community: events, trainings, CTF competitions, projects, blog and team, with a terminal-inspired design.",
+        },
+    },
+    {
         name: "KA Emlak",
         url: "https://kaemlak.com",
         image: "/websites/kaemlak.jpg",
